@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CountDown Timer</title>
+    <style>
+        *{
+            padding: 0%;
+            margin: 0%;
+            box-sizing: border-box;
+        }
+        .cont{
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 20%;
+        }
+        .input{
+            padding: 4px;
+            height: 30px;
+            border-radius: 7px;
+        }
+        .noti{
+            height: 26px;
+            background-color: whitesmoke;
+            padding: 4px;
+        }
+        .reset{
+            height: 26px;
+            background-color: whitesmoke;
+            padding: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cont">
+    <h1>CountDown Timer</h1>
+    <br>
+    <div class="timerr">
+    <input type="number" placeholder="Enter seconds" class="input" min="1">
+    <button class="noti">Set Timer</button>
+    <button class="reset">Reset</button>
+    </div>
+    <br>
+    <h2 class="display"></h2>
+    </div>
+    <script>
+        const reset = document.querySelector('.reset')
+        const btn = document.querySelector('.noti')
+        const dis = document.querySelector('.display')
+        const input = document.querySelector('.input')
+
+        reset.addEventListener('click' , function(){
+            input.value = "";
+            });
+
+
+        btn.addEventListener('click', function () {
+            let time = Number(input.value);
+            if (!time || time == 0) {
+                dis.innerText = "Enter a vaild number"
+            }
+            else if (Notification.permission == "granted") {
+                new Notification('Hello', {
+                    body: `The timer has been set for ${time} seconds`
+                });
+            }
+            else if (Notification.permission != "granted") {
+                Notification.requestPermission();
+            }
+
+            const timer = setInterval(function () {
+                dis.innerText = time + " seconds";
+                time--;
+                if (time == 0) {
+                    var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    var oscillator = audioCtx.createOscillator();
+                    oscillator.type = 'sin';
+                    oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    oscillator.connect(audioCtx.destination);
+                    oscillator.start();
+                    oscillator.stop(audioCtx.currentTime + 1);
+                }
+                if (time < 0) {
+                    clearInterval(timer);
+                    dis.innerText = "Time's up";
+                    new Notification('Timer Finished', { body: "Time's up!" });
+                }
+            }, 1000)
+        });
+    </script>
+</body>
+</html>
